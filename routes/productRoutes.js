@@ -26,8 +26,9 @@ router.post('/', async (req, res) => {
 
         const cleanEmail = userEmail.trim().toLowerCase();
         const cleanName = name ? name.trim() : '';
-        // If category is explicitly passed and valid, use it; otherwise default to empty string (General)
         const cleanCategory = category ? category.trim() : '';
+        const safePrice = Number(price) || 0;
+        const safeQuantity = Number(quantity) || 0;
 
         // Find existing product matching exact name, exact category, and userEmail
         let existingProduct = await Product.findOne({
@@ -37,9 +38,8 @@ router.post('/', async (req, res) => {
         });
 
         if (existingProduct) {
-            // Update price and quantity for the exact category match
-            existingProduct.price = Number(price);
-            existingProduct.quantity = Number(quantity);
+            existingProduct.price = safePrice;
+            existingProduct.quantity = safeQuantity;
             await existingProduct.save();
             return res.status(200).json(existingProduct);
         }
@@ -48,8 +48,8 @@ router.post('/', async (req, res) => {
         const newProduct = new Product({
             name: cleanName,
             category: cleanCategory,
-            price: Number(price),
-            quantity: Number(quantity),
+            price: safePrice,
+            quantity: safeQuantity,
             userEmail: cleanEmail
         });
         await newProduct.save();
@@ -68,8 +68,8 @@ router.put('/:id', async (req, res) => {
             { 
                 name: name ? name.trim() : '', 
                 category: category ? category.trim() : '', 
-                price: Number(price), 
-                quantity: Number(quantity) 
+                price: Number(price) || 0, 
+                quantity: Number(quantity) || 0 
             }, 
             { new: true }
         );

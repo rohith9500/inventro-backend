@@ -8,9 +8,10 @@ const historySchema = new mongoose.Schema({
 
 const productSchema = new mongoose.Schema({
     name: { type: String, required: true },
-    price: { type: Number, required: true },
+    category: { type: String, default: '' }, // Added category field
+    price: { type: Number, default: 0 },     // Changed from required: true to default: 0
     quantity: { type: Number, required: true, default: 0 },
-    userEmail: { type: String, required: true }, // Which user added this product
+    userEmail: { type: String, required: true },
     history: [historySchema]
 }, { timestamps: true });
 
